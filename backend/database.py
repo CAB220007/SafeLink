@@ -27,5 +27,17 @@ def create_tables():
         )
     """)
 
+
+    # Tabelle für registrierte SafeLink-Geräte
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS geraete (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            geraet_id TEXT NOT NULL UNIQUE,
+            token_hash TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'aktiv'
+        )
+    """)
+
+
     connection.commit()
     connection.close()
