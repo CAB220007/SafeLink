@@ -1,0 +1,14 @@
+
+# Virtuelle Python-Umgebung
+.venv/
+
+# Automatisch erzeugte Python-Dateien
+__pycache__/
+*.pyc
+
+# Lokale SQLite-Datenbank
+*.db
+
+# Lokale Konfiguration mit Zugangsdaten
+.env
+
