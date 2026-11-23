@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang='de'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>SOS Button – Dashboard</title>
+    <link rel='stylesheet' href='/static/style.css'>
+</head>
+<body class='dashboard-body'>
+    <div class='dashboard-container'>
+        <div class='dashboard-header'>
+                    <!-- TEST-ALARM BUTTON -->
+        <div class="card" style="margin-bottom: 24px; text-align: center; background: linear-gradient(135deg, #7f1d1d, #991b1b); border-color: #ef4444;">
+            <h2 style="font-size: 1.25rem; margin-bottom: 8px;">🚨 Notfall-Test</h2>
+            <p style="color: #fca5a5; font-size: 0.9rem; margin-bottom: 16px;">
+                Löst einen echten Alarm aus – E-Mail und SMS werden an alle Kontakte gesendet.
+            </p>
+            <button class="btn" onclick="triggerTestAlarm()" style="background: #ef4444; font-size: 1.1rem; padding: 14px 32px; width: auto;">
+                🚨 Test-Alarm auslösen
+            </button>
+        </div>
+            <h1>🚨 SOS Button</h1>
+            <div class='user-info'>
+                <span id='user-email'></span>
+                <button class='btn btn-secondary btn-small' onclick='logout()'>Abmelden</button>
+            </div>
+        </div>
+
+        <div class='grid'>
+            <!-- KONTAKTE -->
+            <div class='card'>
+                <div class='card-header'>
+                    <h2>📇 Notfallkontakte</h2>
+                    <button class='btn btn-small' onclick='openContactModal()'>+ Neu</button>
+                </div>
+                <div id='contacts-list' class='item-list'></div>
+            </div>
+
+            <!-- GERÄTE -->
+            <div class='card'>
+                <div class='card-header'>
+                    <h2>📡 Geräte</h2>
+                    <button class='btn btn-small' onclick='openDeviceModal()'>+ Neu</button>
+                </div>
+                <div id='devices-list' class='item-list'></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Kontakt -->
+    <div class='modal-overlay' id='contact-modal'>
+            <div class="form-group">
+                <label>E-Mail (optional, für Alarm-Mails)</label>
+                <input type="email" id="contact-email" placeholder="name@example.com">
+            </div>
+        <div class='modal'>
+            <h3>Neuer Kontakt</h3>
+            <div id='contact-error' class='error-msg'></div>
+            <div class='form-group'>
+                <label>Name</label>
+                <input type='text' id='contact-name' required>
+            </div>
+            <div class='form-group'>
+                <label>Telefonnummer (E.164, z.B. +4917612345678)</label>
+                <input type='tel' id='contact-phone' required placeholder='+49...'>
+            </div>
+            <div class='form-group'>
+                <label>Priorität (1 = zuerst)</label>
+                <input type='number' id='contact-priority' value='1' min='1' max='10'>
+            </div>
+            <div class='modal-actions'>
+                <button class='btn btn-secondary' onclick='closeModal("contact-modal")'>Abbrechen</button>
+                <button class='btn' onclick='saveContact()'>Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Gerät -->
+    <div class='modal-overlay' id='device-modal'>
+        <div class='modal'>
+            <h3>Neues Gerät</h3>
+            <div id='device-error' class='error-msg'></div>
+            <div class='form-group'>
+                <label>Name</label>
+                <input type='text' id='device-name' value='Mein ESP32' required>
+            </div>
+            <div class='modal-actions'>
+                <button class='btn btn-secondary' onclick='closeModal("device-modal")'>Abbrechen</button>
+                <button class='btn' onclick='saveDevice()'>Erstellen</button>
+            </div>
+        </div>
+    </div>
+
+    <script src='/static/app.js'></script>
+</body>
+</html>
