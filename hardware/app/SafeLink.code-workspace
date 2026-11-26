@@ -6,6 +6,9 @@
 		{
 			"name": "esp32",
 			"path": "../../../../../Documents/PlatformIO/Projects/esp32"
+		},
+		{
+			"path": "../../../../../Downloads/SafeLink_Frontend"
 		}
 	],
 	"settings": {}
