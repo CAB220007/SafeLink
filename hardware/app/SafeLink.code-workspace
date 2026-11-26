@@ -11,5 +11,7 @@
 			"path": "../../../../../Downloads/SafeLink_Pro_Frontend"
 		}
 	],
-	"settings": {}
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "SafeLink_Pro_Frontend"
+	}
 }
