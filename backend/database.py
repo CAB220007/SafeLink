@@ -10,8 +10,8 @@ DB_NAME = Path(__file__).resolve().parent / "safelink.db"
 def get_connection():
     connection = sqlite3.connect(DB_NAME)
     connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
     return connection
-
 
 # Bestehende Notruftabelle aktualisieren
 def migrate_notrufe(connection):
@@ -67,6 +67,27 @@ def migrate_notrufe(connection):
         """)
 
 
+# Bestehende Gerätetabelle erweitern
+def migrate_geraete(connection):
+    cursor = connection.cursor()
+
+    # Bestehende Spalten überprüfen
+    cursor.execute("PRAGMA table_info(geraete)")
+
+    spalten = {
+        spalte["name"]
+        for spalte in cursor.fetchall()
+    }
+
+    # Benutzer-ID ergänzen, falls sie noch nicht existiert
+    if "benutzer_id" not in spalten:
+        cursor.execute("""
+            ALTER TABLE geraete
+            ADD COLUMN benutzer_id INTEGER
+            REFERENCES benutzer(id)
+        """)
+
+
 # Datenbanktabellen erstellen
 def create_tables():
     connection = get_connection()
@@ -100,8 +121,77 @@ def create_tables():
             )
         """)
 
+        # Tabelle für registrierte Benutzer
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS benutzer (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                vorname TEXT NOT NULL,
+                nachname TEXT NOT NULL,
+                email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                passwort_hash TEXT NOT NULL,
+                erstellt_am TEXT NOT NULL
+            )
+        """)
+       
+       
+               # Tabelle für Benutzersitzungen
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS sitzungen (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                benutzer_id INTEGER NOT NULL,
+                token_hash TEXT NOT NULL UNIQUE,
+                erstellt_am TEXT NOT NULL,
+                gueltig_bis TEXT NOT NULL,
+                FOREIGN KEY (benutzer_id)
+                    REFERENCES benutzer(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+
+        # Tabelle für Notfallkontakte
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS notfallkontakte (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                benutzer_id INTEGER NOT NULL,
+                email TEXT NOT NULL COLLATE NOCASE,
+                erstellt_am TEXT NOT NULL,
+                UNIQUE (benutzer_id, email),
+                FOREIGN KEY (benutzer_id)
+                    REFERENCES benutzer(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+
+
+
+
+            # Tabelle für E-Mail-Alarmierungen
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS alarmierungen (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            notruf_id INTEGER NOT NULL,
+            empfaenger TEXT NOT NULL,
+            betreff TEXT NOT NULL,
+            nachricht TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ausstehend',
+            versuche INTEGER NOT NULL DEFAULT 0,
+            erstellt_am TEXT NOT NULL,
+            versendet_am TEXT,
+            letzter_fehler TEXT,
+            FOREIGN KEY (notruf_id) REFERENCES notrufe(id),
+            UNIQUE (notruf_id, empfaenger)
+        )
+            """)
+
+
+       
         # Bestehende Notruftabelle aktualisieren
         migrate_notrufe(connection)
+
+        # Bestehende Gerätetabelle aktualisieren
+        migrate_geraete(connection)
 
         # Änderungen speichern
         connection.commit()
