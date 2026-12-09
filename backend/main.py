@@ -4,7 +4,7 @@ import hashlib
 import sqlite3
 
 from fastapi import FastAPI, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from database import create_tables, get_connection
 from datetime import datetime, timezone
 
@@ -52,9 +52,25 @@ def geraet_pruefen(geraet_id: str, device_token: str):
 
 # Aufbau eines eingehenden Notrufs
 class Notruf(BaseModel):
-    geraet_id: str
-    breitengrad: float = Field(ge=-90, le=90)
-    laengengrad: float = Field(ge=-180, le=180)
+    geraet_id: str = Field(min_length=1)
+
+    # GPS-Koordinaten sind optional
+    breitengrad: float | None = Field(
+        default=None, ge=-90, le=90
+    )
+    laengengrad: float | None = Field(
+        default=None, ge=-180, le=180
+    )
+
+    # GPS-Koordinaten müssen gemeinsam angegeben werden
+    @model_validator(mode="after")
+    def gps_pruefen(self):
+        if (self.breitengrad is None) != (self.laengengrad is None):
+            raise ValueError(
+                "Beide GPS-Koordinaten oder keine angeben"
+            )
+
+        return self
 
 # Startseite
 @app.get("/")
@@ -179,4 +195,63 @@ def geraet_registrieren(geraet: Geraet):
         "message": "Gerät erfolgreich registriert",
         "geraet_id": geraet.geraet_id,
         "device_token": token
+    }
+
+# Daten für den Abbruch eines Notrufs
+class NotrufAbbruch(BaseModel):
+    geraet_id: str = Field(min_length=1)
+
+
+# Bestehenden Notruf abbrechen
+@app.patch("/notrufe/{notruf_id}/abbruch")
+def notruf_abbrechen(
+    notruf_id: int,
+    abbruch: NotrufAbbruch,
+    x_device_token: str = Header()
+):
+
+    # Gerät und Device-Token überprüfen
+    geraet_pruefen(abbruch.geraet_id, x_device_token)
+
+    # Aktuellen Abbruchzeitpunkt bestimmen
+    abbruchzeitpunkt = datetime.now(timezone.utc).isoformat()
+
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        # Offenen Notruf des jeweiligen Geräts abbrechen
+        cursor.execute("""
+            UPDATE notrufe
+            SET status = 'abgebrochen',
+                abbruchzeitpunkt = ?
+            WHERE id = ?
+            AND geraet_id = ?
+            AND status = 'offen'
+        """, (
+            abbruchzeitpunkt,
+            notruf_id,
+            abbruch.geraet_id
+        ))
+
+        # Prüfen, ob ein Notruf aktualisiert wurde
+        if cursor.rowcount == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Kein passender offener Notruf gefunden"
+            )
+
+        # Änderungen speichern
+        connection.commit()
+
+    finally:
+        connection.close()
+
+    # Bestätigung zurückgeben
+    return {
+        "id": notruf_id,
+        "message": "Notruf erfolgreich abgebrochen",
+        "status": "abgebrochen",
+        "abbruchzeitpunkt": abbruchzeitpunkt
     }
