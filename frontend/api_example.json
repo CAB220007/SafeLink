@@ -1,0 +1,17 @@
+{
+  "devices": [
+    {
+      "id": "SL-ESP32-001",
+      "name": "SafeLink Hauptgeraet",
+      "model": "ESP32 DevKit V1",
+      "status": "online",
+      "battery": 82,
+      "rssi": -55,
+      "latitude": 48.2082,
+      "longitude": 16.3738,
+      "location": "Wien",
+      "firmware": "1.0.0",
+      "lastSeen": "2026-11-26T12:00:00+01:00"
+    }
+  ]
+}
