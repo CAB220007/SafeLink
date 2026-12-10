@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeLink - Registrierung</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>SafeLink</h1>
+        <h2>Konto erstellen</h2>
+
+        <form id="registerForm">
+
+            <label for="name">Name</label>
+            <input type="text" id="name"
+                   placeholder="Vollständiger Name" required>
+
+            <label for="email">E-Mail</label>
+            <input type="email" id="email"
+                   placeholder="E-Mail eingeben" required>
+
+            <label for="password">Passwort</label>
+            <input type="password" id="password"
+                   minlength="8" required>
+
+            <label for="confirmPassword">
+                Passwort bestätigen
+            </label>
+            <input type="password" id="confirmPassword" required>
+
+            <button type="submit">Registrieren</button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <p>Bereits registriert?
+            <a href="index.html">Anmelden</a>
+        </p>
+    </div>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
