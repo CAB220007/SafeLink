@@ -1,40 +1,103 @@
-from machine import Pin
+from machine import Pin, UART
 import time
+import json
+
 import config
+
+from gps import GPS
+from wifi import WiFi
 from alarm import AlarmController
+from status_led import StatusLED
+from buzzer import Buzzer
+from payload import create_alarm
 
-button = Pin(config.BUTTON_PIN, Pin.IN, Pin.PULL_UP)
-led = Pin(config.LED_PIN, Pin.OUT)
 
-controller = AlarmController()
+button = Pin(
+    config.BUTTON_PIN,
+    Pin.IN,
+    Pin.PULL_UP
+)
 
-last_button = 1
+uart = UART(
+    2,
+    baudrate=config.GPS_BAUD,
+    rx=config.GPS_RX_PIN,
+    tx=config.GPS_TX_PIN
+)
 
-print("SafeLink gestartet")
+gps = GPS(uart)
+wifi = WiFi()
+led = StatusLED()
+buzzer = Buzzer()
+alarm = AlarmController()
+
+raw_button = button.value()
+stable_button = 1
+changed = time.ticks_ms()
+
+started = time.ticks_ms()
+
+print("SafeLink Hardware gestartet")
+print("SIMULATION - keine echte Notrufuebertragung")
 
 while True:
 
-    current_button = button.value()
+    now = time.ticks_ms()
 
-    if last_button == 1 and current_button == 0:
+    gps.update()
+    wifi.update()
+    buzzer.update()
 
-        time.sleep_ms(config.DEBOUNCE_MS)
+    current = button.value()
 
-        if button.value() == 0:
+    if current != raw_button:
+        raw_button = current
+        changed = now
 
-            result = controller.press(time.time())
+    if time.ticks_diff(now, changed) >= config.DEBOUNCE_MS:
 
-            if result == "ALARM":
-                print("SOS NOTRUF AUSGELOEST")
-                led.on()
+        if stable_button != raw_button:
 
-            elif result == "WAIT_CANCEL":
-                print("Erneut druecken zum Abbrechen")
+            stable_button = raw_button
 
-            elif result == "CANCEL":
-                print("NOTRUF ABGEBROCHEN")
-                led.off()
+            if stable_button == 0:
 
-    last_button = current_button
+                elapsed = time.ticks_diff(now, started) // 1000
+
+                result = alarm.press(elapsed)
+
+                if result == "ALARM":
+
+                    lat, lon = gps.get_position()
+
+                    payload = create_alarm(
+                        config.DEVICE_ID,
+                        lat,
+                        lon
+                    )
+
+                    print("SIMULIERTER NOTRUF")
+                    print(json.dumps(payload))
+
+                    buzzer.beep(300)
+
+                elif result == "WAIT_CANCEL":
+
+                    print("Erneut druecken zum Abbrechen")
+
+                elif result == "CANCEL":
+
+                    print("SIMULIERTER NOTRUFABBRUCH")
+
+                    buzzer.beep(150)
+
+    if not wifi.connected():
+        led.update("OFFLINE")
+
+    elif alarm.active:
+        led.update("SENDING")
+
+    else:
+        led.update("READY")
 
     time.sleep_ms(20)
