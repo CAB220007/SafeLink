@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"name": "esp32",
+			"path": "../../../../../Documents/PlatformIO/Projects/esp32"
+		},
+		{
+			"path": "../../../../../Downloads/SafeLink_Pro_Frontend"
+		},
+		{
+			"path": "../../../../../Downloads/SafeLink_ESP32_MicroPython"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "SafeLink_Pro_Frontend"
+	}
+}

@@ -1,0 +1,335 @@
+/* SafeLink – Projektdesign */
+
+:root {
+    --primary: #08315D;
+    --primary-hover: #124A80;
+    --alarm: #F33626;
+    --background: #F1F5F9;
+    --surface: #FFFFFF;
+    --text: #172B40;
+    --muted: #526579;
+    --border: #CBD5E1;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: var(--background);
+    color: var(--text);
+}
+
+/* Login und Registrierung */
+
+.container {
+    width: 440px;
+    max-width: 100%;
+    padding: 40px;
+    background: var(--surface);
+    border-radius: 16px;
+    border-top: 6px solid var(--primary);
+    box-shadow: 0 8px 40px rgba(8, 49, 93, 0.12);
+}
+
+.container h1 {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--primary);
+    text-align: center;
+}
+
+.container h2 {
+    margin-top: 30px;
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: var(--primary);
+    text-align: center;
+}
+
+.container p {
+    text-align: center;
+    font-size: 14px;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* Formulare */
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+input {
+    width: 100%;
+    padding: 14px 16px;
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F8FAFC;
+    color: var(--text);
+    font-size: 15px;
+    transition: 0.2s ease;
+}
+
+input::placeholder {
+    color: #64748B;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8, 49, 93, 0.15);
+}
+
+/* Schaltflächen */
+
+.container button,
+.device button {
+    width: 100%;
+    min-height: 48px;
+    padding: 14px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.container button:hover,
+.device button:hover {
+    background: var(--primary-hover);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #3478BD;
+    outline-offset: 4px;
+}
+
+/* Links */
+
+a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.container > a {
+    display: block;
+    margin-top: 24px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.container > a:hover {
+    background: #E8EFF7;
+}
+
+/* Fehlermeldungen */
+
+#message {
+    color: #B42318;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+#message:empty {
+    display: none;
+}
+
+/* Dashboard */
+
+body.dashboard {
+    display: block;
+    padding: 0;
+}
+
+/* Navigation */
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    min-height: 75px;
+    padding: 16px 40px;
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 3px 12px rgba(8, 49, 93, 0.15);
+}
+
+nav h2 {
+    margin: 0;
+    margin-right: auto;
+    font-size: 26px;
+    font-weight: 750;
+    color: white;
+}
+
+nav a {
+    padding: 10px 16px;
+    border-radius: 6px;
+    color: white;
+    font-size: 14px;
+}
+
+nav a:hover {
+    background: rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+}
+
+/* Hauptbereich */
+
+main {
+    max-width: 1500px;
+    margin: auto;
+    padding: 35px;
+}
+
+main h1 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    color: var(--primary);
+    font-size: 30px;
+}
+
+main > p {
+    margin-bottom: 25px;
+}
+
+/* Geräteübersicht */
+
+.device {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 15px rgba(8, 49, 93, 0.06);
+}
+
+.device h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 20px;
+    color: var(--primary);
+}
+
+.device p {
+    margin: 8px 0;
+}
+
+.device button {
+    max-width: 260px;
+}
+
+/* GPS-Koordinaten */
+
+#coordinates {
+    color: var(--primary);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Kartenansicht */
+
+#map {
+    width: 100%;
+    height: 550px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(8, 49, 93, 0.08);
+}
+
+.leaflet-popup-content {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Notruf und Alarmzustände */
+
+.alarm,
+.alarm-active {
+    background: #FFF1F0;
+    border-left: 5px solid var(--alarm);
+    border-radius: 8px;
+    padding: 16px;
+    color: #B42318;
+}
+
+.alarm-button {
+    background: var(--alarm);
+    color: #172B40;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+    body {
+        padding: 16px;
+    }
+
+    .container {
+        padding: 26px;
+    }
+
+    .container h1 {
+        font-size: 32px;
+    }
+
+    nav {
+        padding: 15px;
+        gap: 8px;
+    }
+
+    nav a {
+        padding: 10px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    .device {
+        padding: 18px;
+    }
+
+    #map {
+        height: 400px;
+    }
+}

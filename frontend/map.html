@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeLink - GPS-Karte</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+</head>
+<body class="dashboard">
+
+    <nav>
+        <h2>SafeLink</h2>
+        <a href="map.html">Standort</a>
+        <a href="index.html">Abmelden</a>
+    </nav>
+
+    <main>
+        <h1>GPS-Standort</h1>
+        <p>Standort deines SafeLink-Notfalltasters</p>
+
+        <div class="device">
+            <h3>SafeLink ESP32</h3>
+
+            <p>Geräte-ID: SL-001</p>
+            <p>Status: Demo-Modus</p>
+            <p>Simulierter Akkustand: 85 %</p>
+            <p id="coordinates"></p>
+
+            <button onclick="updateLocation()">
+                Standort aktualisieren
+            </button>
+        </div>
+
+        <div id="map"></div>
+
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        let latitude = 48.2082;
+        let longitude = 16.3738;
+
+        const map = L.map("map").setView(
+            [latitude, longitude], 15
+        );
+
+        L.tileLayer(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: "&copy; OpenStreetMap contributors",
+                maxZoom: 19
+            }
+        ).addTo(map);
+
+        const marker = L.marker(
+            [latitude, longitude]
+        ).addTo(map);
+
+        marker.bindPopup(
+            "SafeLink ESP32 - Demo-Standort"
+        ).openPopup();
+
+        function updateLocation() {
+
+            marker.setLatLng([latitude, longitude]);
+
+            map.setView([latitude, longitude], 15);
+
+            document.getElementById("coordinates").textContent =
+                "GPS: " + latitude + ", " + longitude;
+        }
+
+        updateLocation();
+
+    </script>
+
+</body>
+</html>
